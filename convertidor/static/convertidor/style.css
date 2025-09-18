@@ -1,0 +1,345 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body, html {
+  height: 100%;
+  overflow-x: hidden;
+  background: #0f0f0f;
+  color: #fff;
+}
+
+.background {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at center, #1e1e2f, #0f0f0f);
+  animation: pulse 10s infinite ease-in-out;
+  z-index: -1;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    background: radial-gradient(circle at center, #1e1e2f, #0f0f0f);
+  }
+  50% {
+    background: radial-gradient(circle at center, #292942, #0a0a0a);
+  }
+}
+
+header {
+  text-align: center;
+  padding: 2rem 1rem;
+  background: linear-gradient(to right, #1E90FF, #FFD700);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+
+
+
+
+main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+@media (max-width: 600px) {
+  .converter-box {
+    padding: 1rem;
+  }
+
+  .chart-container {
+    padding: 20px;
+  }
+
+  button {
+    padding: 0.6rem;
+  }
+}
+
+
+
+
+
+
+
+
+/* Cambio de Animacion y key */
+.converter-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 100%;
+  max-width: 500px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 25px #1E90FF33;
+  animation: fadeInUp 0.8s ease-out both;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+
+
+.converter-box h2 {
+  color: #FFD700;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+select, input {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: none;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Poppins', sans-serif;
+}
+
+select:focus, input:focus {
+  outline: none;
+  box-shadow: 0 0 5px #1E90FF;
+  border: 1px solid #1E90FF;
+}
+
+
+
+
+button {
+  width: 100%;
+  background: linear-gradient(to right, #1E90FF, #00bfff);
+  border: none;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  margin-top: 1rem;
+  box-shadow: 0 0 15px rgba(30, 144, 255, 0.4);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+button:hover {
+  background: linear-gradient(to right, #FFD700, #ffa500);
+  color: #000;
+  box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+  transform: scale(1.05);
+}
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(30, 144, 255, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(30, 144, 255, 0.7);
+  }
+}
+
+button {
+  animation: glowPulse 2s infinite ease-in-out;
+}
+button:active {
+  animation: clickPulse 0.3s ease;
+}
+
+
+
+
+.result-box {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #ffffff11;
+  border-radius: 0.5rem;
+  color: #FFD700;
+  text-align: center;
+  font-size: 1.2rem;
+}
+
+footer {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #999;
+}
+
+.result-box.error {
+  background-color: rgba(255, 0, 0, 0.1);
+  border: 1px solid red;
+  color: #cc0000;
+  font-weight: bold;
+  padding: 10px;
+  border-radius: 5px;
+}
+
+
+
+
+
+
+
+
+.chart-container {
+  margin: 40px auto;
+  max-width: 90%;
+  background-color: #1e1e1e;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+  text-align: center;
+  transition: all 0.4s ease-in-out;
+}
+
+.chart-container:hover {
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+  transform: scale(1.015);
+}
+
+
+
+
+
+.chart-container h3 {
+  color: #FFD700;
+  margin-bottom: 20px;
+}
+
+canvas {
+  max-width: 100%;
+  height: auto;
+  animation: appear 1s ease-out;
+}
+
+@keyframes appear  {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+
+
+
+@keyframes clickPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+  }
+  50% {
+    transform: scale(0.95);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
+  }
+}
+
+
+
+
+
+
+
+.select-with-flag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.currency-flag {
+  width: 28px;
+  height: 20px;
+  object-fit: cover;
+  border-radius: 3px;
+  display: inline-block;
+  /* Si no quieres ver el placeholder cuando no hay bandera: */
+  /* visibility: hidden; */
+}
+
+
+
+/* --- Select2 dark theme overrides (MayMonX look) --- */
+.select2-container--default .select2-selection--single {
+  background: #101216;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #fff;
+  height: 44px;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: #fff;
+  line-height: 30px;
+  font-size: 0.95rem;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 44px;
+  top: 0;
+  right: 6px;
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background: rgba(30,144,255,0.12);
+  color: #fff;
+}
+/* dropdown styling */
+.select2-container--default .select2-dropdown {
+  background: #141418;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: #fff;
+  border-radius: 8px;
+}
+/* options text */
+.select2-container--default .select2-results__option {
+  color: #eaeaea;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+}
+/* smaller flag in the rendered selection */
+.select2-container--default .select2-selection__rendered .fi {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+/* ensure select2 width fits the container */
+.select2-container { width: 100% !important; }
+
+/* if you used the little image next to the select (img.currency-flag) */
+.currency-flag { width: 28px; height: 20px; object-fit: cover; border-radius: 3px; display: inline-block; margin-right: 8px; }
+.select-with-flag { display:flex; align-items:center; gap:10px; }
+
+/* make Select2 search input match theme */
+.select2-container--default .select2-search--dropdown .select2-search__field,
+.select2-container--default .select2-search--inline .select2-search__field {
+  background: #101216;
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.04);
+}

@@ -1,0 +1,139 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MayMonX - Convertidor Épico</title>
+    <link rel="stylesheet" href="{% static 'convertidor/style.css' %}">
+</head>
+<body>
+    <div class="background"></div>
+
+    <header>
+        <h1> MayMonX</h1>
+        <p>Where Innovation Meets Purpose</p>
+    </header>
+
+    <main>
+        <div class="converter-box">
+            <h2>Currency Converter</h2>
+
+            <form id="convert-form" method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="origen">From:</label>
+                    <select name="origen" id="from" required>
+                        {% for codigo, info in monedas.items %}
+                            <option value="{{ codigo }}" {% if origen == codigo %}selected{% endif %}>
+                                {{ info }} ({{ codigo }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="destino">To:</label>
+                    <select name="destino" id="to" required>
+                        {% for codigo, info in monedas.items %}
+                            <option value="{{ codigo }}" {% if destino == codigo %}selected{% endif %}>
+                                {{ info }} ({{ codigo }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <input type="number" name="monto" id="amount" placeholder="Cantidad" required min="0" value="{{ monto }}">
+                <button type="submit">Convert</button>
+            </form>
+
+            {% if resultado %}
+                <div id="result" class="result-box {% if "Error" in resultado or "No se pudo" in resultado %}error{% endif %}">
+                    {% if "Error" in resultado or "No se pudo" in resultado %}
+                        <p>{{ resultado }}</p>
+                    {% else %}
+                        <p>{{ monto }} {{ origen }} = <strong>{{ resultado }} {{ destino }}</strong></p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if historial %}
+            <div class="chart-container">
+                <h3>Exchange rate history (last 7 days)</h3>
+                <canvas id="historialChart" width="800" height="400"></canvas>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const fechas = {{ fechas|safe }};
+                const tasas = {{ tasas|safe }};
+
+
+                const ctx = document.getElementById('historialChart').getContext('2d');
+                const historialChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: fechas,
+                        datasets: [{
+                            label: 'Exchange Rate {{ origen }} -> {{ destino }}',
+                            data: tasas,
+                            borderColor: 'rgba(255, 215, 0, 0.9)',
+                            backgroundColor: 'rgba(255, 215, 0, 0.3)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: 'rgba(255, 215, 0, 1)',
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                        }]
+                    },
+                    options: {
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Rate: ${context.parsed.y.toFixed(4)}`;
+                                    }
+                                }
+                            },
+                            legend: {
+                                labels: {
+                                    color: '#fff'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Scroll hacia la gráfica automáticamente
+                window.onload = function () {
+                    setTimeout(function () {
+                        const grafica = document.getElementById("historialChart");
+                        if (grafica) {
+                            grafica.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }, 500);
+                };
+            </script>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>© 2025 MayMonX. Technology.</p>
+    </footer>
+
+    <script src="{% static 'convertidor/script.js' %}"></script>
+
+</body>
+</html>

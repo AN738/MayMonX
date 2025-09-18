@@ -1,0 +1,37 @@
+# PowerShell script to set up .gitignore, README.md, requirements.txt, and initialize git
+@'
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual env
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+env/
+
+# Django
+*.log
+db.sqlite3
+/staticfiles/
+/media/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.local
+'@ | Set-Content -Path .gitignore -Encoding UTF8
+
+@'

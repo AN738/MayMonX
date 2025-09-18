@@ -1,0 +1,213 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MayMonX - Convertidor Épico</title>
+
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- Flag Icons CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons/css/flag-icons.min.css">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <!-- Tus estilos personalizados (debe ir al final para sobrescribir lo anterior) -->
+    <link rel="stylesheet" href="{% static 'convertidor/style.css' %}">
+</head>
+
+<body>
+    <div class="background"></div>
+
+    <header>
+        <h1> MayMonX</h1>
+        <p>Where Innovation Meets Purpose</p>
+    </header>
+
+    <main>
+        <div class="converter-box">
+            <h2>Currency Converter</h2>
+
+            <form id="convert-form" method="post">
+                {% csrf_token %}
+                <!-- From -->
+        <div class="form-group">
+            <label for="origen">From:</label>
+            <div class="select-with-flag">
+                <select name="origen" id="from" required>
+                    {% for codigo, info in monedas.items %}
+                        <option value="{{ codigo }}" data-flag="{{ codigo|slice:":2"|lower }}" {% if codigo == origen %}selected{% endif %}>
+                            {{ info }} ({{ codigo }})
+                        </option>
+
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- To -->
+        <div class="form-group">
+            <label for="destino">To:</label>
+            <div class="select-with-flag">
+                <select name="destino" id="to" required>
+                    {% for codigo, info in monedas.items %}
+                        <option value="{{ codigo }}" data-flag="{{ codigo|slice:":2"|lower }}" {% if codigo == destino %}selected{% endif %}>
+                            {{ info }} ({{ codigo }})
+                        </option>
+
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+                <input type="number" name="monto" id="amount"
+                    placeholder="Cantidad"
+                    required min="0"
+                    value="{{ monto|default_if_none:'' }}">
+
+                <button type="submit">Convert</button>
+            </form>
+
+            {% if resultado %}
+                <div id="result" class="result-box {% if "Error" in resultado or "No se pudo" in resultado %}error{% endif %}">
+                    {% if "Error" in resultado or "No se pudo" in resultado %}
+                        <p>{{ resultado }}</p>
+                    {% else %}
+                        <p>{{ monto }} {{ origen }} = <strong>{{ resultado }} {{ destino }}</strong></p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if historial %}
+            <div class="chart-container">
+                <h3>Exchange rate history (last 7 days)</h3>
+                <canvas id="historialChart" width="800" height="400"></canvas>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const fechas = {{ fechas|safe }};
+                const tasas = {{ tasas|safe }};
+
+
+                const ctx = document.getElementById('historialChart').getContext('2d');
+                const historialChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: fechas,
+                        datasets: [{
+                            label: 'Exchange Rate {{ origen }} -> {{ destino }}',
+                            data: tasas,
+                            borderColor: 'rgba(255, 215, 0, 0.9)',
+                            backgroundColor: 'rgba(255, 215, 0, 0.3)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: 'rgba(255, 215, 0, 1)',
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                        }]
+                    },
+                    options: {
+                        animation: {
+                            duration: 1000,
+                            easing: 'easeOutQuart'
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `Rate: ${context.parsed.y.toFixed(4)}`;
+                                    }
+                                }
+                            },
+                            legend: {
+                                labels: {
+                                    color: '#fff'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Scroll hacia la gráfica automáticamente
+                window.onload = function () {
+                    setTimeout(function () {
+                        const grafica = document.getElementById("historialChart");
+                        if (grafica) {
+                            grafica.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }, 500);
+                };
+            </script>
+        {% endif %}
+    </main>
+
+    <footer>
+        <p>© 2025 MayMonX. Technology.</p>
+    </footer>
+
+    <script src="{% static 'convertidor/script.js' %}"></script>
+
+
+
+
+    <script>
+    // Inicializar Select2 con banderas
+    function formatState(state) {
+        if (!state.id) return state.text;
+        // Tomar el atributo data-flag del <option>
+        const flagCode = $(state.element).data('flag');
+        if (!flagCode) return state.text;
+
+        return $(
+            `<span><span class="fi fi-${flagCode}"></span> ${state.text}</span>`
+        );
+    }
+
+    $(document).ready(function () {
+        $('#from, #to').select2({
+            templateResult: formatState,
+            templateSelection: formatState,
+            width: '100%'
+        });
+
+        // Actualizar banderas pequeñas al lado del select
+        function updateFlag(selectId, imgId) {
+            const selected = $(selectId).find(':selected');
+            const flagCode = selected.data('flag');
+            if (flagCode) {
+                $(imgId).attr('src', `https://cdn.jsdelivr.net/npm/flag-icons/flags/4x3/${flagCode}.svg`);
+            }
+        }
+
+        // Eventos para actualizar
+        $('#from').on('change', function () {
+            updateFlag('#from', '#flag-from');
+        });
+        $('#to').on('change', function () {
+            updateFlag('#to', '#flag-to');
+        });
+
+        // Ejecutar una vez al cargar
+        updateFlag('#from', '#flag-from');
+        updateFlag('#to', '#flag-to');
+    });
+</script>
+
+
+</body>
+</html>
